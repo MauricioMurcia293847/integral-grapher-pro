@@ -1,5 +1,6 @@
-flask==3.0.3
-flask-cors==4.0.1
-sympy==1.13.3
-numpy==2.1.1
-matplotlib==3.9.2
+flask
+flask-cors
+sympy
+numpy
+plotly
+gunicorn
