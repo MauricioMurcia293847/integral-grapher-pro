@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Integral Grapher</title>
+  <link rel="stylesheet" href="./style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,500;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
+  <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+  <!-- SIDEBAR HISTORIAL -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <h3>Historial</h3>
+      <button class="btn-icon" onclick="clearHistory()" title="Borrar historial">🗑</button>
+    </div>
+    <ul id="historyList" class="history-list"></ul>
+    <div id="historyEmpty" class="history-empty">No hay cálculos aún</div>
+  </aside>
+
+  <!-- TOGGLE SIDEBAR -->
+  <button class="sidebar-toggle" onclick="toggleSidebar()" id="sidebarToggle">
+    <span class="toggle-icon">☰</span>
+  </button>
+
+  <!-- OVERLAY -->
+  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-wrap" id="mainWrap">
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">∫</div>
+        <div class="brand-text">
+          <h1>Integral Grapher <span class="pro-badge">PRO</span></h1>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+
+      <!-- CARD ENTRADA -->
+      <section class="card card-input">
+        <h2 class="card-title">Entrada</h2>
+
+        <!-- Tipo de integral -->
+        <label class="field-label">Tipo de integral</label>
+        <div class="segmented">
+          <button id="btnIndef" class="seg active" onclick="setMode('indef')">Indefinida</button>
+          <button id="btnDef" class="seg" onclick="setMode('def')">Definida</button>
+        </div>
+
+        <!-- PREVIEW INTEGRAL ESTILO MATEMÁTICO -->
+        <label class="field-label">Vista previa</label>
+        <div class="integral-preview" id="integralPreview">
+          <div class="integral-render" id="integralRender">$$\int f(x)\,dx$$</div>
+        </div>
+
+        <!-- INPUT FUNCIÓN -->
+        <label class="field-label">Función f(x)</label>
+        <div class="input-wrapper">
+          <span class="input-prefix">f(x) =</span>
+          <input id="expr" class="input" placeholder="x^2, sin(x), e^x, x^3 - 4*x + 1" oninput="updatePreview()" />
+        </div>
+
+        <!-- LÍMITES -->
+        <div id="limits" class="limits hidden">
+          <label class="field-label">Límites de integración</label>
+          <div class="limits-row">
+            <div class="limit-box">
+              <label>Límite a</label>
+              <input id="a" class="input" placeholder="0" oninput="updatePreview()"/>
+            </div>
+            <div class="limit-box">
+              <label>Límite b</label>
+              <input id="b" class="input" placeholder="1" oninput="updatePreview()"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTONES -->
+        <div class="actions">
+          <button id="solve" class="btn btn-primary" onclick="solve()">
+            <span class="btn-icon-left">∫</span> Resolver + Graficar
+          </button>
+          <button class="btn btn-ghost" onclick="clearAll()">Limpiar</button>
+        </div>
+
+        <!-- Ejemplos rápidos -->
+        <div class="examples">
+          <span class="examples-label">Ejemplos:</span>
+          <button class="chip" onclick="setExample('x^2')">x²</button>
+          <button class="chip" onclick="setExample('sin(x)')">sin(x)</button>
+          <button class="chip" onclick="setExample('x^3 - 4*x')">x³−4x</button>
+          <button class="chip" onclick="setExample('exp(-x^2)')">e^(−x²)</button>
+          <button class="chip" onclick="setExample('1/x')">1/x</button>
+        </div>
+      </section>
+
+      <!-- CARD RESULTADO -->
+      <section class="card card-result">
+        <h2 class="card-title">Resultado</h2>
+
+        <div id="resultArea" class="result-area hidden">
+          <!-- Integral planteada -->
+          <div class="result-block">
+            <div class="result-block-label">Integral planteada</div>
+            <div id="resultProblem" class="math-display"></div>
+          </div>
+          <!-- Solución -->
+          <div class="result-block">
+            <div class="result-block-label">Solución</div>
+            <div id="resultSolution" class="math-display math-highlight"></div>
+          </div>
+          <!-- Valor numérico (solo definida) -->
+          <div id="resultNumericBlock" class="result-block hidden">
+            <div class="result-block-label">Valor numérico</div>
+            <div id="resultNumeric" class="result-numeric"></div>
+          </div>
+        </div>
+
+        <div id="resultPlaceholder" class="result-placeholder">
+          <div class="placeholder-icon">∫</div>
+          <p>Ingresa una función y presiona<br><b>Resolver + Graficar</b></p>
+        </div>
+
+        <div id="loadingIndicator" class="loading hidden">
+          <div class="spinner"></div>
+          <span>Calculando...</span>
+        </div>
+      </section>
+
+      <!-- CARD GRÁFICA -->
+      <section class="card card-plot">
+        <div class="plot-header">
+          <h2 class="card-title">Gráfica Interactiva</h2>
+          <div class="plot-hint">Zoom con scroll · Arrastra para mover</div>
+        </div>
+        <div id="plot" class="plot-container">
+          <div class="plot-placeholder">
+            <span>La gráfica aparecerá aquí</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
